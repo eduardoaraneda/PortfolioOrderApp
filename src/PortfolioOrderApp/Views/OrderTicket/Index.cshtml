@@ -1,0 +1,28 @@
+@model List<PortfolioOrderApp.Models.OrderLine>
+@using System.Globalization
+@inject PortfolioOrderApp.Services.InstrumentCatalogService Catalog
+@{ ViewData["Title"] = "Orden actual"; var instruments = Catalog.GetInstruments(); var cl = CultureInfo.GetCultureInfo("es-CL"); }
+<div class="page-heading">
+    <div><div class="eyebrow">Tu inversión</div><h1>Orden actual</h1><p class="page-subtitle">Revisa las operaciones que estás preparando antes de confirmarlas.</p></div>
+    <a class="btn btn-outline-primary" asp-controller="Instruments" asp-action="Index">＋ Agregar instrumentos</a>
+</div>
+@if (Model.Count == 0)
+{
+    <section class="surface-card empty-state"><div class="empty-icon">↗</div><h2>Tu orden está vacía</h2><p>Elige instrumentos del catálogo para comenzar a construir tu orden.</p><a class="btn btn-primary mt-2" asp-controller="Instruments" asp-action="Index">Explorar instrumentos</a></section>
+}
+else
+{
+    <div class="table-card"><div class="table-responsive"><table class="table">
+        <thead><tr><th>Instrumento</th><th>Operación</th><th>Cantidad</th><th>Precio estimado</th><th></th></tr></thead>
+        <tbody>
+        @for (var i = 0; i < Model.Count; i++)
+        {
+            var line = Model[i]; var item = instruments.FirstOrDefault(x => x.Id == line.InstrumentId);
+            <tr><td><div class="ticker">@item?.Ticker</div><div class="small text-secondary">@item?.Name</div></td><td><span class="asset-pill">@line.Side</span></td><td>@line.Quantity.ToString("N0", cl)</td><td class="price">@(((item?.Price ?? 0) * line.Quantity).ToString("C0", cl))</td>
+                <td class="text-end"><form asp-action="Remove" method="post"><input type="hidden" name="index" value="@i" /><button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Quitar @item?.Ticker de la orden">Quitar</button></form></td></tr>
+        }
+        </tbody>
+    </table></div></div>
+    <div class="order-total"><span>Total estimado</span><strong>@(((decimal)ViewBag.EstimatedTotal).ToString("C0", cl))</strong></div>
+    <div class="d-flex flex-wrap justify-content-end gap-2"><form asp-action="Confirm" method="post"><button class="btn btn-primary" type="submit">Confirmar orden</button></form></div>
+}

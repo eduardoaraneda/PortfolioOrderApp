@@ -1,0 +1,50 @@
+@inject PortfolioOrderApp.Services.OrderTicketService Ticket
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var draftCount = Ticket.GetDraft().Sum(line => line.Quantity);
+    string Active(string controller) => currentController == controller ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101b35" />
+    <title>@ViewData["Title"] · Portafolio</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg navbar-dark container">
+            <a class="navbar-brand" asp-controller="Instruments" asp-action="Index">
+                <span class="brand-mark">P</span><span>portafolio<span class="brand-light">.orden</span></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                    <li class="nav-item"><a class="nav-link @Active("Instruments")" asp-controller="Instruments" asp-action="Index">Instrumentos</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("OrderTicket")" asp-controller="OrderTicket" asp-action="Index">Orden actual <span class="nav-count">@draftCount</span></a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Deposits")" asp-controller="Deposits" asp-action="Index">Depósitos</a></li>
+                    <li class="nav-item"><a class="nav-link @Active("Audit")" asp-controller="Audit" asp-action="Index">Auditoría</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+    <main class="container page-shell">
+        @if (TempData["Message"] is string message)
+        {
+            <div class="alert app-alert alert-dismissible fade show" role="status">
+                <span class="alert-check">✓</span>@message
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        }
+        @RenderBody()
+    </main>
+    <footer class="site-footer"><div class="container">Portafolio Orden <span>· Plataforma de inversión</span></div></footer>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
